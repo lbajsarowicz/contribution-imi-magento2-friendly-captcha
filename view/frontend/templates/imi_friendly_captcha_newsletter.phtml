@@ -15,11 +15,18 @@ $widgetId = $block->getWidgetId();
 $scriptString = <<<SCRIPT
  'use strict';
 
-    if (document.getElementById('newsletter-validate-detail')) {
-        document.getElementById('newsletter-validate-detail').append(document.getElementById('{$widgetId}'));
-    } else {
-        document.getElementById('{$widgetId}').remove();
-    }
+    const newsletterWidget = document.getElementById('{$widgetId}');
+    document.querySelectorAll('form[id="newsletter-validate-detail"], .newsletter form.subscribe')
+        .forEach(function (form, index) {
+            const widget = newsletterWidget.cloneNode(true);
+            widget.id = '{$widgetId}_' + index;
+            widget.setAttribute('data-frc-newsletter-widget', '{$widgetId}');
+            if (widget.hasAttribute('data-callback')) {
+                widget.setAttribute('data-callback', 'captchaSolved_' + widget.id);
+            }
+            form.append(widget);
+        });
+    newsletterWidget.remove();
 SCRIPT;
 
 ?>

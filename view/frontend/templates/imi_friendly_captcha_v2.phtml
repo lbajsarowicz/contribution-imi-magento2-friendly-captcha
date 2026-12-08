@@ -24,30 +24,33 @@ $scriptString = <<<JS
     'use strict';
 
     document.addEventListener('DOMContentLoaded', function () {
-        function setButtonDisabled(disabled) {
-            const button = Array
-                .from(document.getElementById('{$widgetId}').closest('form').elements)
-                .find(el => el.type === 'submit');
-            if (!button) {
-                return;
-            }
-            button.disabled = disabled;
-        }
+        document.querySelectorAll('[id="{$widgetId}"], [data-frc-newsletter-widget="{$widgetId}"]')
+            .forEach(function (widget) {
+                function setButtonDisabled(disabled) {
+                    const button = Array
+                        .from(widget.closest('form').elements)
+                        .find(el => el.type === 'submit');
+                    if (!button) {
+                        return;
+                    }
+                    button.disabled = disabled;
+                }
 
-        setButtonDisabled(true);
+                setButtonDisabled(true);
 
-        document.getElementById('{$widgetId}').addEventListener('frc:widget.statechange', function (event) {
-            const detail = event.detail;
-            if (detail.state === 'completed') { 
-                setButtonDisabled(false);
-            } else if (detail.state === 'error') {
-                console.error(detail.error);
-                // It is best practice to enable your submit button when an error occurs.
-                setButtonDisabled(false);
-            } else {
-              setButtonDisabled(true);
-            }
-          });
+                widget.addEventListener('frc:widget.statechange', function (event) {
+                    const detail = event.detail;
+                    if (detail.state === 'completed') {
+                        setButtonDisabled(false);
+                    } else if (detail.state === 'error') {
+                        console.error(detail.error);
+                        // It is best practice to enable your submit button when an error occurs.
+                        setButtonDisabled(false);
+                    } else {
+                        setButtonDisabled(true);
+                    }
+                });
+            });
     });
     JS;
 ?>
